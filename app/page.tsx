@@ -26,22 +26,40 @@ export const underConstruction = flag({
 // content editable from /admin, instead of a hardcoded string that drifts
 // from what's actually on the page.
 export async function generateMetadata(): Promise<Metadata> {
-  const homeBlurb = await fetchQuery(api.home.getHomeBlurb, {})
+  const [homeBlurb, showUnderConstruction] = await Promise.all([
+    fetchQuery(api.home.getHomeBlurb, {}),
+    underConstruction() as Promise<boolean>
+  ])
 
-  const title = homeBlurb?.title || 'kreigh8'
+  // Root title skips the layout's "%s | kreigh8" template so the homepage
+  // reads "Kreigh Hirschy — Software Engineer" rather than "... | kreigh8".
+  const name = homeBlurb?.title || 'Kreigh Hirschy'
+  const title = homeBlurb?.subTitle ? `${name} — ${homeBlurb.subTitle}` : name
   const description = homeBlurb?.slogan || 'Portfolio site for Kreigh Hirschy'
 
   return {
-    title,
+    title: { absolute: title },
     description,
+    alternates: {
+      canonical: '/'
+    },
+    // Don't let crawlers index the placeholder page; once the flag is off
+    // the real content becomes indexable on the next crawl.
+    robots: showUnderConstruction
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
     openGraph: {
       title,
       description,
-      type: 'website',
-      siteName: 'kreigh8'
+      url: '/',
+      type: 'profile',
+      siteName: 'kreigh8',
+      locale: 'en_US'
     },
     twitter: {
-      card: 'summary',
+      // opengraph-image.tsx renders a 1200x630 card; "summary" would crop
+      // it to a small square thumbnail.
+      card: 'summary_large_image',
       title,
       description
     }
