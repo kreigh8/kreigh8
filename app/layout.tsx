@@ -30,6 +30,9 @@ export const metadata: Metadata = {
     template: '%s | kreigh8'
   },
   description: 'Portfolio site for Kreigh Hirschy',
+  applicationName: 'kreigh8',
+  authors: [{ name: 'Kreigh Hirschy', url: SITE_URL }],
+  creator: 'Kreigh Hirschy',
   icons: {
     icon: '/kreigh8-favicon.svg'
   }
